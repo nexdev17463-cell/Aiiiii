@@ -1,7 +1,5 @@
 import httpx
 
-from app.ai.base import ResponseProvider
-
 
 class OpenAICompatibleProvider:
     def __init__(
