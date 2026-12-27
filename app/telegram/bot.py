@@ -1,8 +1,8 @@
 import logging
 
 from aiogram import Bot, Dispatcher
-from aiogram.enums import ParseMode
 from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
 
 from app.core.config import get_settings
 from app.telegram.handlers import build_router
