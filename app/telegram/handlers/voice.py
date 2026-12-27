@@ -22,7 +22,9 @@ MAX_VOICE_SECONDS = 90
 @router.message(Command("voice"))
 async def voice_consent_handler(message: Message) -> None:
     if message.chat.type != ChatType.PRIVATE or message.from_user is None:
-        await message.answer("Voice transcription consent sirf private chat mein set kar sakte ho.")
+        await message.answer(
+            "Voice transcription consent sirf private chat mein set kar sakte ho."
+        )
         return
 
     settings = get_settings()
@@ -50,7 +52,9 @@ async def voice_consent_handler(message: Message) -> None:
         await store.set_voice_consent(
             chat_id=message.chat.id, user_id=message.from_user.id, enabled=False
         )
-        await message.answer(\n            "Voice transcription OFF. Ab tumhare voice messages process nahi honge."\n        )
+        await message.answer(
+            "Voice transcription OFF. Ab tumhare voice messages process nahi honge."
+        )
     else:
         await message.answer("Usage: /voice on ya /voice off")
 
