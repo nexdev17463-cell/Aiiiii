@@ -36,11 +36,14 @@ async def status_handler(message: Message) -> None:
     else:
         provider_state = "unsupported"
 
+    stt_key_ready = bool(settings.stt_api_key or settings.llm_api_key)
     await message.answer(
         "<b>AI COMPANION · STATUS</b>\n"
         f"Bot: @{me.username or 'not-set'}\n"
         f"Provider: {provider_name}\n"
         f"Provider config: {provider_state}\n"
+        f"Voice transcription: {'enabled' if settings.voice_enabled else 'disabled'}\n"
+        f"STT config: {'configured' if stt_key_ready else 'missing API key'}\n"
         f"Memory: {'enabled' if settings.memory_enabled else 'disabled'}\n"
         f"Owner ID: {settings.owner_telegram_id}"
     )
