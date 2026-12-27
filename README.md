@@ -28,7 +28,9 @@ Telegram Bot API bots can receive and send messages, handle commands, and proces
 4. Install with `pip install -e ".[dev]"`.
 5. Run `python -m app`.
 
-The initial response engine is a safe local placeholder. Add an LLM provider only after selecting a provider and storing its key in environment variables / GitHub Secrets.
+For groups, add the bot and use `@BotUsername your message` or reply to one of its messages. It intentionally does not answer every group message.
+
+The initial response engine is a safe local placeholder. For an OpenAI-compatible provider, set `LLM_PROVIDER=openai-compatible`, `LLM_BASE_URL`, `LLM_MODEL`, and store the key in `LLM_API_KEY` (locally in `.env`, or in GitHub / deployment secrets). Never commit keys. The provider adapter uses the standard `/chat/completions` route.
 
 ## Configuration
 
