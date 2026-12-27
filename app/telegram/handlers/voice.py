@@ -11,6 +11,7 @@ from app.ai.factory import build_response_provider
 from app.ai.transcription_factory import build_transcriber
 from app.core.config import get_settings
 from app.memory.runtime import get_memory_store
+from app.telegram.handlers.tts import maybe_send_audio_reply
 
 logger = logging.getLogger(__name__)
 router = Router(name="voice")
@@ -118,6 +119,7 @@ async def voice_message_handler(message: Message) -> None:
             )
         response = f"Transcript: {transcript}\n\n{answer}"
         await message.reply(response[:4000], parse_mode=None)
+        await maybe_send_audio_reply(message, answer, settings)
     except (ValueError, RuntimeError):
         logger.exception("Voice transcription or AI configuration failed")
         await message.reply(
