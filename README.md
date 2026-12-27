@@ -1,22 +1,18 @@
 # Aiiiii — Telegram AI Companion
 
-A transparent, owner-managed Telegram AI assistant scaffold. The assistant identifies itself as AI, responds only through Telegram's supported Bot API, and keeps group/member memory isolated by Telegram IDs.
+A transparent, owner-managed Telegram AI assistant scaffold. The assistant identifies itself as AI, responds through Telegram's supported Bot API, and keeps group/member memory isolated by Telegram IDs.
 
-## Current stage
+## Platform boundary
 
-This repository contains the **project foundation**, not a deployed or always-on bot. The first milestone is configuration, a clean async application layout, memory boundaries, and CI checks.
-
-## Important platform boundary
-
-Telegram Bot API bots can receive and send messages, handle commands, and process supported media. A Bot API bot cannot join a Telegram group voice chat as a normal participant and speak into it. Voice-chat participation would require a separately reviewed, explicitly disclosed integration and must not impersonate a human account. This scaffold does not automate personal accounts or hide the assistant's AI identity.
+A standard Telegram Bot API bot cannot join a group voice chat as a normal participant and speak live into it. This repository does not automate personal accounts or conceal the assistant's AI identity. Supported voice-message processing can be added separately.
 
 ## Architecture
 
-- `app/core`: settings, logging, lifecycle
-- `app/telegram`: Bot API setup and handlers
-- `app/ai`: provider-neutral response interface
-- `app/memory`: consent-aware, group-scoped memory contracts
-- `app/voice`: supported voice-message processing boundary; no group-call claims
+- `app/core`: typed settings and logging
+- `app/telegram`: Bot API lifecycle, commands, private and group message routing
+- `app/ai`: provider-neutral interface and OpenAI-compatible adapter
+- `app/memory`: SQLite-backed, consent-based per-chat/per-user memory
+- `app/voice`: documented voice-message boundary
 - `tests`: unit tests
 - `.github/workflows`: CI on push and pull request
 
@@ -24,38 +20,41 @@ Telegram Bot API bots can receive and send messages, handle commands, and proces
 
 1. Use Python 3.12.
 2. Copy `.env.example` to `.env`.
-3. Put your Telegram bot token in `TELEGRAM_BOT_TOKEN`. Never commit secrets.
+3. Set `TELEGRAM_BOT_TOKEN`, `OWNER_TELEGRAM_ID`, and your provider settings.
 4. Install with `pip install -e ".[dev]"`.
 5. Run `python -m app`.
 
-For groups, add the bot and use `@BotUsername your message` or reply to one of its messages. It intentionally does not answer every group message.
+Never commit `.env`, bot tokens, or AI API keys. Put deployment secrets in the hosting provider's secret manager.
 
-The initial response engine is a safe local placeholder. For an OpenAI-compatible provider, set `LLM_PROVIDER=openai-compatible`, `LLM_BASE_URL`, `LLM_MODEL`, and store the key in `LLM_API_KEY` (locally in `.env`, or in GitHub / deployment secrets). Never commit keys. The provider adapter uses the standard `/chat/completions` route.
+For groups, add the bot and send `@BotUsername your message` or reply to one of its messages. It does not answer every group message.
 
-## Configuration
+## AI provider
 
-See `.env.example`. `OWNER_TELEGRAM_ID` restricts owner-only commands. The bot must still be added to a group and granted only the permissions it needs.
+The default `LLM_PROVIDER=local` is a placeholder and does not generate real AI answers. For an OpenAI-compatible endpoint, set:
+
+- `LLM_PROVIDER=openai-compatible`
+- `LLM_BASE_URL` (for example, the provider's API base URL)
+- `LLM_MODEL`
+- `LLM_API_KEY` (secret)
+
+The adapter calls the standard `/chat/completions` endpoint. API pricing and free-tier availability depend on the provider.
+
+## Memory and privacy
+
+Persistent memory is disabled by default. To enable it, the owner sets `MEMORY_ENABLED=true`. Each member must then run `/remember on` separately in each chat. Memory is keyed by both chat ID and user ID, so one group's context is not mixed into another. `/remember off` and `/forget` disable memory and delete that member's saved turns in that chat. Voice recordings are not stored.
+
+## Commands
+
+- `/start`, `/help`, `/about`: public help
+- `/status`: owner-only runtime status
+- `/remember on|off`: per-chat memory consent
+- `/forget`: delete per-chat memory and turn it off
 
 ## Development
 
 ```bash
-python -m pytest
 python -m ruff check .
+python -m pytest -q
 ```
 
-## Privacy defaults
-
-- Use Telegram numeric IDs as stable keys; usernames and display names can change.
-- Keep memory separated by chat and user.
-- Do not store voice recordings by default.
-- Provide clear opt-in/opt-out and deletion controls before persistent memory is enabled.
-- Never put tokens, API keys, session strings, or personal data in source control.
-
-## Roadmap
-
-1. Foundation + CI (this commit)
-2. Telegram commands, owner authorization, health/status
-3. Provider adapter + safe conversational replies
-4. Consent-based memory store and per-chat isolation
-5. Supported voice-message transcription
-6. Deployment configuration and operational checks
+GitHub Actions is used for CI and temporary tests, not as a permanent 24/7 host.
