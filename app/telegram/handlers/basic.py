@@ -22,7 +22,8 @@ async def help_handler(message: Message) -> None:
         "<b>Available commands</b>\n"
         "/start — introduce the assistant\n"
         "/help — show this help\n"
-        "/about — explain what this AI can do"
+        "/about — explain what this AI can do\n"
+        "/status — owner-only system status"
     )
 
 
