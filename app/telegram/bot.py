@@ -5,6 +5,7 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
 from app.core.config import get_settings
+from app.memory.runtime import get_memory_store
 from app.telegram.handlers import build_router
 
 logger = logging.getLogger(__name__)
@@ -16,6 +17,9 @@ async def run_bot() -> None:
         raise RuntimeError(
             "TELEGRAM_BOT_TOKEN is missing. Copy .env.example to .env and configure it."
         )
+
+    if settings.memory_enabled:
+        await get_memory_store().initialize()
 
     bot = Bot(
         token=settings.telegram_bot_token,
