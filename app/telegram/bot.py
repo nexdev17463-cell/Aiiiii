@@ -18,8 +18,8 @@ async def run_bot() -> None:
             "TELEGRAM_BOT_TOKEN is missing. Copy .env.example to .env and configure it."
         )
 
-    if settings.memory_enabled:
-        await get_memory_store().initialize()
+    # Consent preferences must persist even when conversation memory is disabled.
+    await get_memory_store().initialize()
 
     bot = Bot(
         token=settings.telegram_bot_token,
