@@ -1,4 +1,6 @@
+import asyncio
 import logging
+import re
 
 from aiogram import Router
 from aiogram.enums import ChatType
@@ -11,6 +13,7 @@ from app.memory.runtime import get_memory_store
 
 logger = logging.getLogger(__name__)
 router = Router(name="conversation")
+_ai_semaphore = asyncio.Semaphore(5)
 
 
 @router.message(Command("status"))
@@ -63,7 +66,9 @@ async def remember_handler(message: Message) -> None:
         )
     elif choice == "off":
         await store.forget(chat_id=message.chat.id, user_id=message.from_user.id)
-        await message.answer("Memory OFF. Is chat ki tumhari saved conversation memory delete kar di.")
+        await message.answer(
+            "Memory OFF. Is chat ki tumhari saved conversation memory delete kar di."
+        )
     else:
         await message.answer("Usage: /remember on ya /remember off")
 
@@ -71,6 +76,9 @@ async def remember_handler(message: Message) -> None:
 @router.message(Command("forget"))
 async def forget_handler(message: Message) -> None:
     if message.from_user is None:
+        return
+    if not get_settings().memory_enabled:
+        await message.answer("Memory disabled hai, isliye is chat mein saved memory nahi hai.")
         return
     await get_memory_store().forget(
         chat_id=message.chat.id, user_id=message.from_user.id
@@ -100,7 +108,7 @@ async def conversation_handler(message: Message) -> None:
         if not (mentioned or replied_to_bot):
             return
         if username:
-            prompt = prompt.replace(f"@{username}", "").strip()
+            prompt = re.sub(re.escape(f"@{username}"), "", prompt, flags=re.IGNORECASE).strip()
 
     if not prompt:
         await message.reply("Haan, bolo — kya baat hai?")
@@ -108,15 +116,17 @@ async def conversation_handler(message: Message) -> None:
 
     settings = get_settings()
     context = ""
-    store = get_memory_store()
-    if settings.memory_enabled:
+    store = get_memory_store() if settings.memory_enabled else None
+    if store:
         context = await store.get_context(
             chat_id=message.chat.id, user_id=message.from_user.id
         )
 
     try:
-        provider = build_response_provider(settings)
-        answer = await provider.generate(prompt=prompt, context=context)
+        await message.bot.send_chat_action(chat_id=message.chat.id, action="typing")
+        async with _ai_semaphore:
+            provider = build_response_provider(settings)
+            answer = await provider.generate(prompt=prompt, context=context)
     except (ValueError, RuntimeError):
         logger.exception("AI provider configuration error")
         answer = (
@@ -127,7 +137,7 @@ async def conversation_handler(message: Message) -> None:
         logger.exception("AI response generation failed")
         answer = "Abhi response generate nahi ho paaya. Thodi der baad phir try karo."
     else:
-        if settings.memory_enabled:
+        if store:
             await store.save_turn(
                 chat_id=message.chat.id,
                 user_id=message.from_user.id,
