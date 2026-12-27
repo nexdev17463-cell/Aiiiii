@@ -10,8 +10,8 @@ A standard Telegram Bot API bot cannot join a group voice chat as a normal parti
 
 - `app/core`: typed settings and logging
 - `app/telegram`: Bot API lifecycle, commands, private and group message routing
-- `app/ai`: provider-neutral chat and transcription adapters
-- `app/memory`: SQLite-backed, consent-based per-chat/per-user memory and voice consent
+- `app/ai`: provider-neutral chat, transcription, and speech adapters
+- `app/memory`: SQLite-backed, consent-based per-chat/per-user memory and feature consent
 - `app/voice`: voice-message privacy and platform boundaries
 - `tests`: unit tests
 - `.github/workflows`: CI on push and pull request
@@ -38,6 +38,10 @@ The default `LLM_PROVIDER=local` is a placeholder and does not generate real AI 
 
 Voice transcription is disabled by default. The owner must set `VOICE_ENABLED=true`, configure `STT_MODEL` and `STT_API_KEY` (or reuse `LLM_API_KEY`), and restart the bot. Each person must then send `/voice on` in the private chat. See [voice setup and privacy](app/voice/README.md). Audio is sent to the configured transcription provider but is not stored on the bot's disk.
 
+## Text-to-speech replies
+
+Generated audio replies are disabled by default. The owner enables them with `TTS_ENABLED=true` and configures an OpenAI-compatible `/audio/speech` endpoint using `TTS_BASE_URL`, `TTS_MODEL`, `TTS_VOICE`, and `TTS_API_KEY`. The TTS base URL and key can fall back to `LLM_BASE_URL` and `LLM_API_KEY` when the same provider supports speech generation. Each person must separately send `/tts on` in their private chat. Text replies are still sent; MP3 audio follows. Provider support is not implied by the chat or transcription endpoint—verify that the provider explicitly supports speech generation.
+
 ## Memory and privacy
 
 Persistent conversation memory is disabled by default. To enable it, the owner sets `MEMORY_ENABLED=true`. Each member must then run `/remember on` separately in each chat. Memory is keyed by both chat ID and user ID. `/remember off` and `/forget` delete that member's saved turns in that chat.
@@ -49,6 +53,7 @@ Persistent conversation memory is disabled by default. To enable it, the owner s
 - `/remember on|off`: per-chat memory consent
 - `/forget`: delete per-chat memory and turn it off
 - `/voice on|off`: private-chat voice transcription consent
+- `/tts on|off`: private-chat generated audio reply consent
 
 ## Development
 
