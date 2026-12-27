@@ -50,7 +50,7 @@ async def voice_consent_handler(message: Message) -> None:
         await store.set_voice_consent(
             chat_id=message.chat.id, user_id=message.from_user.id, enabled=False
         )
-        await message.answer("Voice transcription OFF. Ab tumhare voice messages process nahi honge.")
+        await message.answer(\n            "Voice transcription OFF. Ab tumhare voice messages process nahi honge."\n        )
     else:
         await message.answer("Usage: /voice on ya /voice off")
 
