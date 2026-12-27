@@ -5,7 +5,7 @@ import aiosqlite
 
 
 class MemoryStore:
-    """SQLite-backed, opt-in memory isolated by Telegram chat and user IDs."""
+    """SQLite-backed per-chat consent and conversation memory."""
 
     def __init__(self, database_url: str) -> None:
         prefix = "sqlite+aiosqlite:///"
@@ -21,6 +21,17 @@ class MemoryStore:
             await db.execute(
                 """
                 CREATE TABLE IF NOT EXISTS memory_consent (
+                    chat_id INTEGER NOT NULL,
+                    user_id INTEGER NOT NULL,
+                    enabled INTEGER NOT NULL DEFAULT 0,
+                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (chat_id, user_id)
+                )
+                """
+            )
+            await db.execute(
+                """
+                CREATE TABLE IF NOT EXISTS voice_consent (
                     chat_id INTEGER NOT NULL,
                     user_id INTEGER NOT NULL,
                     enabled INTEGER NOT NULL DEFAULT 0,
@@ -72,6 +83,31 @@ class MemoryStore:
         async with aiosqlite.connect(self._database) as db:
             async with db.execute(
                 "SELECT enabled FROM memory_consent WHERE chat_id = ? AND user_id = ?",
+                (chat_id, user_id),
+            ) as cursor:
+                row = await cursor.fetchone()
+        return bool(row and row[0])
+
+    async def set_voice_consent(
+        self, *, chat_id: int, user_id: int, enabled: bool
+    ) -> None:
+        async with aiosqlite.connect(self._database) as db:
+            await db.execute(
+                """
+                INSERT INTO voice_consent(chat_id, user_id, enabled, updated_at)
+                VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(chat_id, user_id) DO UPDATE SET
+                    enabled = excluded.enabled,
+                    updated_at = CURRENT_TIMESTAMP
+                """,
+                (chat_id, user_id, int(enabled)),
+            )
+            await db.commit()
+
+    async def has_voice_consent(self, *, chat_id: int, user_id: int) -> bool:
+        async with aiosqlite.connect(self._database) as db:
+            async with db.execute(
+                "SELECT enabled FROM voice_consent WHERE chat_id = ? AND user_id = ?",
                 (chat_id, user_id),
             ) as cursor:
                 row = await cursor.fetchone()
