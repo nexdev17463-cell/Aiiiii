@@ -7,9 +7,9 @@
 - [x] CI workflow and unit tests
 - [x] OpenAI-compatible private voice-message transcription adapter
 - [x] Per-chat voice consent and audio size/duration limits
+- [x] Private-chat text-to-speech replies with separate user consent
+- [x] Owner-only system status and read-only settings diagnostics
 - [ ] Add message handler with broader rate limits and group privacy checks
-- [ ] Add owner-only settings and richer status commands
 - [ ] Add deployment guide and production health checks
-- [ ] Evaluate supported text-to-speech replies
 
 Live group voice-chat participation is not a Bot API feature and is not promised by this roadmap.
