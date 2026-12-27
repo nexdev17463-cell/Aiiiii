@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     stt_api_key: str = Field(default="", repr=False)
     stt_model: str = "whisper-large-v3-turbo"
     voice_enabled: bool = False
+    tts_enabled: bool = False
+    tts_api_key: str = Field(default="", repr=False)
+    tts_base_url: str = ""
+    tts_model: str = "tts-1"
+    tts_voice: str = "alloy"
+    tts_format: str = "mp3"
     database_url: str = "sqlite+aiosqlite:///./data/aiiiii.db"
     memory_enabled: bool = False
 
