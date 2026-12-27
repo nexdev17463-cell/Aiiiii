@@ -24,6 +24,7 @@ async def help_handler(message: Message) -> None:
         "/help — show this help\n"
         "/about — explain what this AI can do\n"
         "/status — owner-only system status\n"
+        "/settings — owner-only configuration summary\n"
         "/remember on|off — control your memory\n"
         "/forget — delete your memory in this chat\n"
         "/voice on|off — opt in/out of private voice transcription\n"
