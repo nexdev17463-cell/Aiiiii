@@ -7,6 +7,7 @@ from aiogram.types import Message
 
 from app.ai.factory import build_response_provider
 from app.core.config import get_settings
+from app.memory.runtime import get_memory_store
 
 logger = logging.getLogger(__name__)
 router = Router(name="conversation")
@@ -21,18 +22,61 @@ async def status_handler(message: Message) -> None:
         return
 
     me = await message.bot.get_me()
-    provider_name = settings.llm_provider
     provider_ready = (
-        provider_name == "local"
+        settings.llm_provider == "local"
         or bool(settings.llm_api_key and settings.llm_model)
     )
     await message.answer(
         "<b>AI COMPANION · STATUS</b>\n"
         f"Bot: @{me.username or 'not-set'}\n"
-        f"Provider: {provider_name}\n"
+        f"Provider: {settings.llm_provider}\n"
         f"Provider config: {'ready' if provider_ready else 'incomplete'}\n"
-        f"Memory: {'enabled by config' if settings.memory_enabled else 'disabled'}\n"
+        f"Memory: {'enabled' if settings.memory_enabled else 'disabled'}\n"
         f"Owner ID: {settings.owner_telegram_id}"
+    )
+
+
+@router.message(Command("remember"))
+async def remember_handler(message: Message) -> None:
+    settings = get_settings()
+    if message.from_user is None:
+        return
+    if not settings.memory_enabled:
+        await message.answer(
+            "Memory abhi owner configuration mein disabled hai. "
+            "Owner ko MEMORY_ENABLED=true set karna hoga."
+        )
+        return
+
+    parts = (message.text or "").split(maxsplit=1)
+    choice = parts[1].strip().lower() if len(parts) > 1 else ""
+    store = get_memory_store()
+
+    if choice == "on":
+        await store.set_consent(
+            chat_id=message.chat.id, user_id=message.from_user.id, enabled=True
+        )
+        await message.answer(
+            "Is chat mein tumhari conversation memory ON hai. "
+            "Ye sirf tumhare Telegram ID aur is chat ke liye save hogi. "
+            "Band karne aur saved entries delete karne ke liye /remember off use karo."
+        )
+    elif choice == "off":
+        await store.forget(chat_id=message.chat.id, user_id=message.from_user.id)
+        await message.answer("Memory OFF. Is chat ki tumhari saved conversation memory delete kar di.")
+    else:
+        await message.answer("Usage: /remember on ya /remember off")
+
+
+@router.message(Command("forget"))
+async def forget_handler(message: Message) -> None:
+    if message.from_user is None:
+        return
+    await get_memory_store().forget(
+        chat_id=message.chat.id, user_id=message.from_user.id
+    )
+    await message.answer(
+        "Is chat ke liye tumhari saved memory delete kar di aur memory OFF kar di."
     )
 
 
@@ -59,13 +103,20 @@ async def conversation_handler(message: Message) -> None:
             prompt = prompt.replace(f"@{username}", "").strip()
 
     if not prompt:
-        await message.reply("Haan Boss, bolo — kya baat hai?")
+        await message.reply("Haan, bolo — kya baat hai?")
         return
 
     settings = get_settings()
+    context = ""
+    store = get_memory_store()
+    if settings.memory_enabled:
+        context = await store.get_context(
+            chat_id=message.chat.id, user_id=message.from_user.id
+        )
+
     try:
         provider = build_response_provider(settings)
-        answer = await provider.generate(prompt=prompt)
+        answer = await provider.generate(prompt=prompt, context=context)
     except (ValueError, RuntimeError):
         logger.exception("AI provider configuration error")
         answer = (
@@ -75,5 +126,13 @@ async def conversation_handler(message: Message) -> None:
     except Exception:
         logger.exception("AI response generation failed")
         answer = "Abhi response generate nahi ho paaya. Thodi der baad phir try karo."
+    else:
+        if settings.memory_enabled:
+            await store.save_turn(
+                chat_id=message.chat.id,
+                user_id=message.from_user.id,
+                user_text=prompt,
+                assistant_text=answer,
+            )
 
     await message.reply(answer, parse_mode=None)
