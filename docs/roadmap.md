@@ -5,11 +5,11 @@
 - [x] Provider interface with explicit unconfigured fallback
 - [x] Memory isolation key and opt-in policy
 - [x] CI workflow and unit tests
-- [ ] Add message handler with rate limits and group privacy checks
-- [ ] Add owner-only settings and status commands
-- [ ] Add selected LLM provider adapter
-- [ ] Add database-backed opt-in memory, retention, export and deletion
-- [ ] Add supported voice-message transcription
+- [x] OpenAI-compatible private voice-message transcription adapter
+- [x] Per-chat voice consent and audio size/duration limits
+- [ ] Add message handler with broader rate limits and group privacy checks
+- [ ] Add owner-only settings and richer status commands
 - [ ] Add deployment guide and production health checks
+- [ ] Evaluate supported text-to-speech replies
 
 Live group voice-chat participation is not a Bot API feature and is not promised by this roadmap.
