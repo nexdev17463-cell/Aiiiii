@@ -1,4 +1,5 @@
 import asyncio
+import html
 import logging
 import re
 
@@ -9,6 +10,12 @@ from aiogram.types import Message
 
 from app.ai.factory import build_response_provider
 from app.core.config import get_settings
+from app.core.diagnostics import (
+    chat_provider_status,
+    settings_summary,
+    speech_status,
+    transcription_status,
+)
 from app.memory.runtime import get_memory_store
 from app.telegram.handlers.tts import maybe_send_audio_reply
 
@@ -17,40 +24,51 @@ router = Router(name="conversation")
 _ai_semaphore = asyncio.Semaphore(5)
 
 
+def _is_owner(message: Message) -> bool:
+    settings = get_settings()
+    return bool(
+        message.from_user
+        and settings.owner_telegram_id is not None
+        and message.from_user.id == settings.owner_telegram_id
+    )
+
+
 @router.message(Command("status"))
 async def status_handler(message: Message) -> None:
+    if not _is_owner(message):
+        return
+
     settings = get_settings()
-    if message.from_user is None or settings.owner_telegram_id is None:
-        return
-    if message.from_user.id != settings.owner_telegram_id:
-        return
+    try:
+        await get_memory_store().initialize()
+        database_state = "reachable"
+    except Exception:
+        logger.exception("Database health check failed")
+        database_state = "unavailable"
 
     me = await message.bot.get_me()
-    provider_name = settings.llm_provider.strip().lower()
-    if provider_name == "openai-compatible":
-        provider_ready = bool(
-            settings.llm_api_key and settings.llm_model and settings.llm_base_url
-        )
-        provider_state = "configured" if provider_ready else "incomplete"
-    elif provider_name == "local":
-        provider_state = "placeholder only"
-    else:
-        provider_state = "unsupported"
-
-    stt_key_ready = bool(settings.stt_api_key or settings.llm_api_key)
-    tts_key_ready = bool(settings.tts_api_key or settings.llm_api_key)
-    tts_url_ready = bool(settings.tts_base_url or settings.llm_base_url)
     await message.answer(
-        "<b>AI COMPANION · STATUS</b>\n"
-        f"Bot: @{me.username or 'not-set'}\n"
-        f"Provider: {provider_name}\n"
-        f"Provider config: {provider_state}\n"
-        f"Voice transcription: {'enabled' if settings.voice_enabled else 'disabled'}\n"
-        f"STT config: {'configured' if stt_key_ready else 'missing API key'}\n"
-        f"TTS: {'enabled' if settings.tts_enabled else 'disabled'}\n"
-        f"TTS config: {'configured' if tts_key_ready and tts_url_ready else 'incomplete'}\n"
-        f"Memory: {'enabled' if settings.memory_enabled else 'disabled'}\n"
-        f"Owner ID: {settings.owner_telegram_id}"
+        "<b>AI COMPANION · SYSTEM STATUS</b>\n"
+        f"Bot: @{html.escape(me.username or 'not-set')}\n"
+        f"Chat provider: {html.escape(chat_provider_status(settings))}\n"
+        f"Database: {database_state}\n"
+        f"Voice transcription: {html.escape(transcription_status(settings))}\n"
+        f"Generated audio: {html.escape(speech_status(settings))}\n"
+        f"Memory: {'enabled' if settings.memory_enabled else 'disabled'}"
+    )
+
+
+@router.message(Command("settings"))
+async def settings_handler(message: Message) -> None:
+    if not _is_owner(message):
+        return
+
+    settings = get_settings()
+    await message.answer(
+        "<b>OWNER SETTINGS · READ ONLY</b>\n"
+        f"{html.escape(settings_summary(settings))}\n\n"
+        "Secrets are never displayed here. Change configuration in your hosting "
+        "environment and restart the bot."
     )
 
 
