@@ -1,6 +1,6 @@
 # Setup guide
 
-This project needs two separate credentials: a Telegram bot token and an AI provider API key. Never paste either credential into chat, commit it to Git, or put it in a public issue.
+This project needs a Telegram bot token and an AI provider API key. Voice transcription and speech generation may require separate provider credentials. Never paste credentials into chat, commit them to Git, or put them in a public issue.
 
 ## 1. Create the Telegram bot
 
@@ -67,7 +67,6 @@ Keep `MEMORY_ENABLED=false` unless you deliberately want persistent conversation
 
 A configured provider does not guarantee that its API key, model, quota, or network connection works. Send a test message to verify a real response.
 
-
 ## Optional voice-message transcription
 
 Voice transcription is disabled by default. To enable it:
@@ -80,4 +79,18 @@ Voice transcription is disabled by default. To enable it:
 
 Send a Telegram voice message of up to 90 seconds and 10 MB. The bot transcribes it and sends the transcript to the configured chat model. Use `/voice off` to revoke consent. The audio is held in memory for processing and is not saved to disk by the application; it is transmitted to the configured transcription provider. Read [the voice privacy notes](../app/voice/README.md) before enabling this feature.
 
-This feature does not process group voice messages or join live voice chats.
+## Optional text-to-speech audio replies
+
+TTS is disabled by default. To enable it:
+
+1. Confirm the provider supports the OpenAI-compatible `POST /audio/speech` endpoint.
+2. Set `TTS_ENABLED=true`.
+3. Set `TTS_BASE_URL` to its API base URL. Leave blank to reuse `LLM_BASE_URL`.
+4. Set `TTS_API_KEY`, or reuse `LLM_API_KEY` if supported by that provider.
+5. Set `TTS_MODEL` and `TTS_VOICE` to the exact values supported by that provider.
+6. Keep `TTS_FORMAT=mp3`.
+7. Restart the bot and send `/tts on` in a private chat.
+
+Use `/tts off` to stop audio replies. Text remains available if speech generation fails. The bot sends MP3 audio only in private chats and only after that person opts in. It sends at most 1,200 characters to the speech endpoint per reply. The generated audio is held in memory and is not written to the bot's disk.
+
+The assistant's response text is transmitted to the TTS provider. Check the provider's pricing, model support, retention, and privacy terms. Chat or transcription support does not guarantee TTS support.
