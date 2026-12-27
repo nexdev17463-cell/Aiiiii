@@ -26,7 +26,7 @@ async def status_handler(message: Message) -> None:
 
     me = await message.bot.get_me()
     provider_ready = (
-        settings.llm_provider == "local"
+        settings.llm_provider.strip().lower() == "local"
         or bool(settings.llm_api_key and settings.llm_model)
     )
     await message.answer(
@@ -145,4 +145,4 @@ async def conversation_handler(message: Message) -> None:
                 assistant_text=answer,
             )
 
-    await message.reply(answer, parse_mode=None)
+    await message.reply(answer[:4000], parse_mode=None)
