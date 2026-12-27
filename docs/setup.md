@@ -66,3 +66,18 @@ Keep `MEMORY_ENABLED=false` unless you deliberately want persistent conversation
 4. Send `/status` as the configured owner. It reports `placeholder only` for the local stub and `configured` only when the OpenAI-compatible settings are present.
 
 A configured provider does not guarantee that its API key, model, quota, or network connection works. Send a test message to verify a real response.
+
+
+## Optional voice-message transcription
+
+Voice transcription is disabled by default. To enable it:
+
+1. Set `VOICE_ENABLED=true`.
+2. Set `STT_MODEL` to a transcription model supported by your configured endpoint. The default is `whisper-large-v3-turbo`.
+3. Set `STT_API_KEY`, or reuse `LLM_API_KEY` if the same provider key supports transcription.
+4. Restart the bot.
+5. In a private chat, send `/voice on` to give per-chat consent.
+
+Send a Telegram voice message of up to 90 seconds and 10 MB. The bot transcribes it and sends the transcript to the configured chat model. Use `/voice off` to revoke consent. The audio is held in memory for processing and is not saved to disk by the application; it is transmitted to the configured transcription provider. Read [the voice privacy notes](../app/voice/README.md) before enabling this feature.
+
+This feature does not process group voice messages or join live voice chats.
