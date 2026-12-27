@@ -25,7 +25,8 @@ async def help_handler(message: Message) -> None:
         "/about — explain what this AI can do\n"
         "/status — owner-only system status\n"
         "/remember on|off — control your memory\n"
-        "/forget — delete your memory in this chat"
+        "/forget — delete your memory in this chat\n"
+        "/voice on|off — opt in/out of private voice transcription"
     )
 
 
@@ -33,5 +34,6 @@ async def help_handler(message: Message) -> None:
 async def about_handler(message: Message) -> None:
     await message.answer(
         "Main ek AI assistant hoon, human account nahi. "
-        "Main Telegram Bot API ke supported features ke through kaam karta hoon."
+        "Main Telegram Bot API ke supported features ke through kaam karta hoon. "
+        "Private chat mein opt-in voice message transcription bhi support karta hoon."
     )
