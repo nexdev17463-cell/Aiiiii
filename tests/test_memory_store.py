@@ -60,3 +60,19 @@ async def test_voice_consent_is_scoped_and_defaults_off(tmp_path) -> None:
 
     await store.set_voice_consent(chat_id=10, user_id=20, enabled=False)
     assert not await store.has_voice_consent(chat_id=10, user_id=20)
+
+
+@pytest.mark.asyncio
+async def test_tts_consent_is_scoped_and_defaults_off(tmp_path) -> None:
+    store = MemoryStore(f"sqlite+aiosqlite:///{tmp_path / 'tts.db'}")
+    await store.initialize()
+
+    assert not await store.has_tts_consent(chat_id=10, user_id=20)
+    await store.set_tts_consent(chat_id=10, user_id=20, enabled=True)
+
+    assert await store.has_tts_consent(chat_id=10, user_id=20)
+    assert not await store.has_tts_consent(chat_id=11, user_id=20)
+    assert not await store.has_tts_consent(chat_id=10, user_id=21)
+
+    await store.set_tts_consent(chat_id=10, user_id=20, enabled=False)
+    assert not await store.has_tts_consent(chat_id=10, user_id=20)
