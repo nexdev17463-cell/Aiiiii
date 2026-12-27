@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.groq.com/openai/v1"
     llm_model: str = ""
     llm_max_tokens: int = 700
+    stt_api_key: str = Field(default="", repr=False)
+    stt_model: str = "whisper-large-v3-turbo"
+    voice_enabled: bool = False
     database_url: str = "sqlite+aiosqlite:///./data/aiiiii.db"
     memory_enabled: bool = False
 
