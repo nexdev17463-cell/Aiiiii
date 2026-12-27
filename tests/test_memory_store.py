@@ -1,0 +1,46 @@
+import pytest
+
+from app.memory.store import MemoryStore
+
+
+@pytest.mark.asyncio
+async def test_memory_is_scoped_and_requires_opt_in(tmp_path) -> None:
+    store = MemoryStore(f"sqlite+aiosqlite:///{tmp_path / 'memory.db'}")
+    await store.initialize()
+
+    saved = await store.save_turn(
+        chat_id=-1001,
+        user_id=77,
+        user_text="hello",
+        assistant_text="hi",
+    )
+    assert saved is False
+
+    await store.set_consent(chat_id=-1001, user_id=77, enabled=True)
+    assert await store.save_turn(
+        chat_id=-1001,
+        user_id=77,
+        user_text="I like cricket",
+        assistant_text="I'll keep that in this chat's memory.",
+    )
+    assert "I like cricket" in await store.get_context(chat_id=-1001, user_id=77)
+    assert await store.get_context(chat_id=-1002, user_id=77) == ""
+    assert await store.get_context(chat_id=-1001, user_id=78) == ""
+
+
+@pytest.mark.asyncio
+async def test_forget_disables_and_deletes_scope(tmp_path) -> None:
+    store = MemoryStore(f"sqlite+aiosqlite:///{tmp_path / 'memory.db'}")
+    await store.initialize()
+    await store.set_consent(chat_id=10, user_id=20, enabled=True)
+    await store.save_turn(
+        chat_id=10,
+        user_id=20,
+        user_text="private detail",
+        assistant_text="acknowledged",
+    )
+
+    await store.forget(chat_id=10, user_id=20)
+
+    assert not await store.has_consent(chat_id=10, user_id=20)
+    assert await store.get_context(chat_id=10, user_id=20) == ""
