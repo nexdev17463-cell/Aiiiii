@@ -10,6 +10,7 @@ from aiogram.types import Message
 from app.ai.factory import build_response_provider
 from app.core.config import get_settings
 from app.memory.runtime import get_memory_store
+from app.telegram.handlers.tts import maybe_send_audio_reply
 
 logger = logging.getLogger(__name__)
 router = Router(name="conversation")
@@ -37,6 +38,8 @@ async def status_handler(message: Message) -> None:
         provider_state = "unsupported"
 
     stt_key_ready = bool(settings.stt_api_key or settings.llm_api_key)
+    tts_key_ready = bool(settings.tts_api_key or settings.llm_api_key)
+    tts_url_ready = bool(settings.tts_base_url or settings.llm_base_url)
     await message.answer(
         "<b>AI COMPANION · STATUS</b>\n"
         f"Bot: @{me.username or 'not-set'}\n"
@@ -44,6 +47,8 @@ async def status_handler(message: Message) -> None:
         f"Provider config: {provider_state}\n"
         f"Voice transcription: {'enabled' if settings.voice_enabled else 'disabled'}\n"
         f"STT config: {'configured' if stt_key_ready else 'missing API key'}\n"
+        f"TTS: {'enabled' if settings.tts_enabled else 'disabled'}\n"
+        f"TTS config: {'configured' if tts_key_ready and tts_url_ready else 'incomplete'}\n"
         f"Memory: {'enabled' if settings.memory_enabled else 'disabled'}\n"
         f"Owner ID: {settings.owner_telegram_id}"
     )
@@ -156,3 +161,4 @@ async def conversation_handler(message: Message) -> None:
             )
 
     await message.reply(answer[:4000], parse_mode=None)
+    await maybe_send_audio_reply(message, answer, settings)
