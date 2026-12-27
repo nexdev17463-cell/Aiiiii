@@ -4,15 +4,15 @@ A transparent, owner-managed Telegram AI assistant scaffold. The assistant ident
 
 ## Platform boundary
 
-A standard Telegram Bot API bot cannot join a group voice chat as a normal participant and speak live into it. This repository does not automate personal accounts or conceal the assistant's AI identity. Supported voice-message processing can be added separately.
+A standard Telegram Bot API bot cannot join a group voice chat as a normal participant and speak live into it. This repository does not automate personal accounts or conceal the assistant's AI identity. The project supports opt-in transcription of short Telegram voice messages in private chats.
 
 ## Architecture
 
 - `app/core`: typed settings and logging
 - `app/telegram`: Bot API lifecycle, commands, private and group message routing
-- `app/ai`: provider-neutral interface and OpenAI-compatible adapter
-- `app/memory`: SQLite-backed, consent-based per-chat/per-user memory
-- `app/voice`: documented voice-message boundary
+- `app/ai`: provider-neutral chat and transcription adapters
+- `app/memory`: SQLite-backed, consent-based per-chat/per-user memory and voice consent
+- `app/voice`: voice-message privacy and platform boundaries
 - `tests`: unit tests
 - `.github/workflows`: CI on push and pull request
 
@@ -32,18 +32,15 @@ For groups, add the bot and send `@BotUsername your message` or reply to one of 
 
 ## AI provider
 
-The default `LLM_PROVIDER=local` is a placeholder and does not generate real AI answers. For an OpenAI-compatible endpoint, set:
+The default `LLM_PROVIDER=local` is a placeholder and does not generate real AI answers. For an OpenAI-compatible endpoint, set `LLM_PROVIDER=openai-compatible`, `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY`. Unknown provider names are rejected instead of silently falling back to the placeholder.
 
-- `LLM_PROVIDER=openai-compatible`
-- `LLM_BASE_URL` (the provider's API base URL)
-- `LLM_MODEL`
-- `LLM_API_KEY` (secret)
+## Voice messages
 
-The adapter calls the standard `/chat/completions` endpoint. API pricing and free-tier availability depend on the provider. Unknown provider names are rejected instead of silently falling back to the placeholder.
+Voice transcription is disabled by default. The owner must set `VOICE_ENABLED=true`, configure `STT_MODEL` and `STT_API_KEY` (or reuse `LLM_API_KEY`), and restart the bot. Each person must then send `/voice on` in the private chat. See [voice setup and privacy](app/voice/README.md). Audio is sent to the configured transcription provider but is not stored on the bot's disk.
 
 ## Memory and privacy
 
-Persistent memory is disabled by default. To enable it, the owner sets `MEMORY_ENABLED=true`. Each member must then run `/remember on` separately in each chat. Memory is keyed by both chat ID and user ID, so one group's context is not mixed into another. `/remember off` and `/forget` disable memory and delete that member's saved turns in that chat. Voice recordings are not stored.
+Persistent conversation memory is disabled by default. To enable it, the owner sets `MEMORY_ENABLED=true`. Each member must then run `/remember on` separately in each chat. Memory is keyed by both chat ID and user ID. `/remember off` and `/forget` delete that member's saved turns in that chat.
 
 ## Commands
 
@@ -51,6 +48,7 @@ Persistent memory is disabled by default. To enable it, the owner sets `MEMORY_E
 - `/status`: owner-only runtime status
 - `/remember on|off`: per-chat memory consent
 - `/forget`: delete per-chat memory and turn it off
+- `/voice on|off`: private-chat voice transcription consent
 
 ## Development
 
