@@ -20,6 +20,18 @@ async def tts_consent_handler(message: Message) -> None:
         await message.answer("TTS consent sirf private chat mein set kar sakte ho.")
         return
 
+    parts = (message.text or "").split(maxsplit=1)
+    choice = parts[1].strip().lower() if len(parts) > 1 else ""
+    store = get_memory_store()
+
+    # Always allow revoking consent, even if the owner has globally disabled TTS.
+    if choice == "off":
+        await store.set_tts_consent(
+            chat_id=message.chat.id, user_id=message.from_user.id, enabled=False
+        )
+        await message.answer("Audio replies OFF. Ab sirf text replies milenge.")
+        return
+
     settings = get_settings()
     if not settings.tts_enabled:
         await message.answer(
@@ -27,10 +39,6 @@ async def tts_consent_handler(message: Message) -> None:
             "set karke supported speech provider configure karna hoga."
         )
         return
-
-    parts = (message.text or "").split(maxsplit=1)
-    choice = parts[1].strip().lower() if len(parts) > 1 else ""
-    store = get_memory_store()
 
     if choice == "on":
         await store.set_tts_consent(
@@ -40,11 +48,6 @@ async def tts_consent_handler(message: Message) -> None:
             "Audio replies ON. Private chat mein mere text answers ke baad MP3 audio "
             "bhi bheja jayega. Band karne ke liye /tts off bhejo."
         )
-    elif choice == "off":
-        await store.set_tts_consent(
-            chat_id=message.chat.id, user_id=message.from_user.id, enabled=False
-        )
-        await message.answer("Audio replies OFF. Ab sirf text replies milenge.")
     else:
         await message.answer("Usage: /tts on ya /tts off")
 
