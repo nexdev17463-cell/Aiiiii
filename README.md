@@ -49,7 +49,8 @@ Persistent conversation memory is disabled by default. To enable it, the owner s
 ## Commands
 
 - `/start`, `/help`, `/about`: public help
-- `/status`: owner-only runtime status
+- `/status`: owner-only system and database status
+- `/settings`: owner-only, read-only configuration summary (secrets hidden)
 - `/remember on|off`: per-chat memory consent
 - `/forget`: delete per-chat memory and turn it off
 - `/voice on|off`: private-chat voice transcription consent
@@ -62,4 +63,4 @@ python -m ruff check .
 python -m pytest -q
 ```
 
-GitHub Actions is used for CI and temporary tests, not as a permanent 24/7 host.
+GitHub Actions is used for CI and temporary tests, not as a permanent bot host.
