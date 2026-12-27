@@ -42,6 +42,17 @@ class MemoryStore:
             )
             await db.execute(
                 """
+                CREATE TABLE IF NOT EXISTS tts_consent (
+                    chat_id INTEGER NOT NULL,
+                    user_id INTEGER NOT NULL,
+                    enabled INTEGER NOT NULL DEFAULT 0,
+                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (chat_id, user_id)
+                )
+                """
+            )
+            await db.execute(
+                """
                 CREATE TABLE IF NOT EXISTS conversation_turns (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     chat_id INTEGER NOT NULL,
@@ -91,10 +102,36 @@ class MemoryStore:
     async def set_voice_consent(
         self, *, chat_id: int, user_id: int, enabled: bool
     ) -> None:
+        await self._set_feature_consent(
+            "voice_consent", chat_id=chat_id, user_id=user_id, enabled=enabled
+        )
+
+    async def has_voice_consent(self, *, chat_id: int, user_id: int) -> bool:
+        return await self._has_feature_consent(
+            "voice_consent", chat_id=chat_id, user_id=user_id
+        )
+
+    async def set_tts_consent(
+        self, *, chat_id: int, user_id: int, enabled: bool
+    ) -> None:
+        await self._set_feature_consent(
+            "tts_consent", chat_id=chat_id, user_id=user_id, enabled=enabled
+        )
+
+    async def has_tts_consent(self, *, chat_id: int, user_id: int) -> bool:
+        return await self._has_feature_consent(
+            "tts_consent", chat_id=chat_id, user_id=user_id
+        )
+
+    async def _set_feature_consent(
+        self, table: str, *, chat_id: int, user_id: int, enabled: bool
+    ) -> None:
+        if table not in {"voice_consent", "tts_consent"}:
+            raise ValueError("Unsupported consent table.")
         async with aiosqlite.connect(self._database) as db:
             await db.execute(
-                """
-                INSERT INTO voice_consent(chat_id, user_id, enabled, updated_at)
+                f"""
+                INSERT INTO {table}(chat_id, user_id, enabled, updated_at)
                 VALUES (?, ?, ?, CURRENT_TIMESTAMP)
                 ON CONFLICT(chat_id, user_id) DO UPDATE SET
                     enabled = excluded.enabled,
@@ -104,10 +141,14 @@ class MemoryStore:
             )
             await db.commit()
 
-    async def has_voice_consent(self, *, chat_id: int, user_id: int) -> bool:
+    async def _has_feature_consent(
+        self, table: str, *, chat_id: int, user_id: int
+    ) -> bool:
+        if table not in {"voice_consent", "tts_consent"}:
+            raise ValueError("Unsupported consent table.")
         async with aiosqlite.connect(self._database) as db:
             async with db.execute(
-                "SELECT enabled FROM voice_consent WHERE chat_id = ? AND user_id = ?",
+                f"SELECT enabled FROM {table} WHERE chat_id = ? AND user_id = ?",
                 (chat_id, user_id),
             ) as cursor:
                 row = await cursor.fetchone()
