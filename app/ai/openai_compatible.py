@@ -53,4 +53,4 @@ class OpenAICompatibleProvider:
         content = choices[0].get("message", {}).get("content")
         if not isinstance(content, str) or not content.strip():
             raise ValueError("The AI provider returned an empty or unsupported response.")
-        return content.strip()[:6000]
+        return content.strip()[:4000]
