@@ -14,12 +14,14 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     log_level: str = "INFO"
-    telegram_bot_token: str = ""
+    telegram_bot_token: str = Field(default="", repr=False)
     owner_telegram_id: int | None = None
     bot_display_name: str = "Aiiiii AI"
     llm_provider: str = "local"
     llm_api_key: str = Field(default="", repr=False)
+    llm_base_url: str = "https://api.groq.com/openai/v1"
     llm_model: str = ""
+    llm_max_tokens: int = 700
     database_url: str = "sqlite+aiosqlite:///./data/aiiiii.db"
     memory_enabled: bool = False
 
