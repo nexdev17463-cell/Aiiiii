@@ -20,9 +20,11 @@ A standard Telegram Bot API bot cannot join a group voice chat as a normal parti
 
 1. Use Python 3.12.
 2. Copy `.env.example` to `.env`.
-3. Set `TELEGRAM_BOT_TOKEN`, `OWNER_TELEGRAM_ID`, and your provider settings.
+3. Configure your Telegram bot token, numeric owner ID, and AI provider.
 4. Install with `pip install -e ".[dev]"`.
 5. Run `python -m app`.
+
+See [the complete setup guide](docs/setup.md) for BotFather steps, provider configuration, environment variables, and verification.
 
 Never commit `.env`, bot tokens, or AI API keys. Put deployment secrets in the hosting provider's secret manager.
 
@@ -33,11 +35,11 @@ For groups, add the bot and send `@BotUsername your message` or reply to one of 
 The default `LLM_PROVIDER=local` is a placeholder and does not generate real AI answers. For an OpenAI-compatible endpoint, set:
 
 - `LLM_PROVIDER=openai-compatible`
-- `LLM_BASE_URL` (for example, the provider's API base URL)
+- `LLM_BASE_URL` (the provider's API base URL)
 - `LLM_MODEL`
 - `LLM_API_KEY` (secret)
 
-The adapter calls the standard `/chat/completions` endpoint. API pricing and free-tier availability depend on the provider.
+The adapter calls the standard `/chat/completions` endpoint. API pricing and free-tier availability depend on the provider. Unknown provider names are rejected instead of silently falling back to the placeholder.
 
 ## Memory and privacy
 
