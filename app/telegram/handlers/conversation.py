@@ -25,15 +25,22 @@ async def status_handler(message: Message) -> None:
         return
 
     me = await message.bot.get_me()
-    provider_ready = (
-        settings.llm_provider.strip().lower() == "local"
-        or bool(settings.llm_api_key and settings.llm_model)
-    )
+    provider_name = settings.llm_provider.strip().lower()
+    if provider_name == "openai-compatible":
+        provider_ready = bool(
+            settings.llm_api_key and settings.llm_model and settings.llm_base_url
+        )
+        provider_state = "configured" if provider_ready else "incomplete"
+    elif provider_name == "local":
+        provider_state = "placeholder only"
+    else:
+        provider_state = "unsupported"
+
     await message.answer(
         "<b>AI COMPANION · STATUS</b>\n"
         f"Bot: @{me.username or 'not-set'}\n"
-        f"Provider: {settings.llm_provider}\n"
-        f"Provider config: {'ready' if provider_ready else 'incomplete'}\n"
+        f"Provider: {provider_name}\n"
+        f"Provider config: {provider_state}\n"
         f"Memory: {'enabled' if settings.memory_enabled else 'disabled'}\n"
         f"Owner ID: {settings.owner_telegram_id}"
     )
