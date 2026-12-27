@@ -23,8 +23,8 @@ async def help_handler(message: Message) -> None:
         "/start — introduce the assistant\n"
         "/help — show this help\n"
         "/about — explain what this AI can do\n"
-        "/status — owner-only system status\\n"
-        "/remember on|off — control your memory\\n"
+        "/status — owner-only system status\n"
+        "/remember on|off — control your memory\n"
         "/forget — delete your memory in this chat"
     )
 
