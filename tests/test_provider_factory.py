@@ -23,9 +23,11 @@ def test_openai_compatible_provider_can_be_created() -> None:
         llm_provider="openai-compatible",
         llm_api_key="test-key",
         llm_model="test-model",
+        llm_timeout_seconds=48,
     )
     provider = build_response_provider(settings)
     assert isinstance(provider, OpenAICompatibleProvider)
+    assert provider._timeout_seconds == 48
 
 
 def test_unknown_provider_is_rejected() -> None:
