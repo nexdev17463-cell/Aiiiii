@@ -5,14 +5,15 @@ import aiosqlite
 
 
 class MemoryStore:
-    """SQLite-backed per-chat consent and conversation memory."""
+    """SQLite-backed per-chat consent and bounded conversation memory."""
 
-    def __init__(self, database_url: str) -> None:
+    def __init__(self, database_url: str, *, max_turns: int = 100) -> None:
         prefix = "sqlite+aiosqlite:///"
         if not database_url.startswith(prefix):
             raise ValueError("Only sqlite+aiosqlite database URLs are supported.")
         raw_path = unquote(database_url[len(prefix):])
         self._database = raw_path or "./data/aiiiii.db"
+        self._max_turns = max(1, min(int(max_turns), 1000))
         if self._database != ":memory:":
             Path(self._database).expanduser().parent.mkdir(parents=True, exist_ok=True)
 
@@ -177,6 +178,19 @@ class MemoryStore:
                 VALUES (?, ?, ?, ?)
                 """,
                 (chat_id, user_id, user_text[:5000], assistant_text[:6000]),
+            )
+            await db.execute(
+                """
+                DELETE FROM conversation_turns
+                WHERE chat_id = ? AND user_id = ?
+                  AND id NOT IN (
+                      SELECT id FROM conversation_turns
+                      WHERE chat_id = ? AND user_id = ?
+                      ORDER BY id DESC
+                      LIMIT ?
+                  )
+                """,
+                (chat_id, user_id, chat_id, user_id, self._max_turns),
             )
             await db.commit()
         return True
