@@ -36,6 +36,7 @@ def settings_summary(settings: Settings) -> str:
         (
             f"Chat provider: {chat_provider_status(settings)}",
             f"Conversation memory: {'enabled' if settings.memory_enabled else 'disabled'}",
+            f"Memory retention limit: {settings.memory_max_turns} turns per user/chat",
             f"Voice transcription: {transcription_status(settings)}",
             f"Generated audio replies: {speech_status(settings)}",
             f"Max AI response tokens: {settings.llm_max_tokens}",
