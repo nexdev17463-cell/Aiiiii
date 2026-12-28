@@ -23,7 +23,8 @@ class Settings(BaseSettings):
     llm_api_key: str = Field(default="", repr=False)
     llm_base_url: str = "https://api.groq.com/openai/v1"
     llm_model: str = ""
-    llm_max_tokens: int = 700
+    llm_max_tokens: int = Field(default=700, ge=100, le=2000)
+    llm_timeout_seconds: float = Field(default=35.0, ge=5.0, le=120.0)
     stt_api_key: str = Field(default="", repr=False)
     stt_model: str = "whisper-large-v3-turbo"
     voice_enabled: bool = False
