@@ -6,4 +6,8 @@ from app.memory.store import MemoryStore
 
 @lru_cache
 def get_memory_store() -> MemoryStore:
-    return MemoryStore(get_settings().database_url)
+    settings = get_settings()
+    return MemoryStore(
+        settings.database_url,
+        max_turns=settings.memory_max_turns,
+    )
