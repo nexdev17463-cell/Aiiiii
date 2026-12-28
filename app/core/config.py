@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     telegram_bot_token: str = Field(default="", repr=False)
     owner_telegram_id: int | None = None
     bot_display_name: str = "Aiiiii AI"
+    healthcheck_enabled: bool = True
+    port: int = Field(default=8080, ge=1, le=65535)
     llm_provider: str = "local"
     llm_api_key: str = Field(default="", repr=False)
     llm_base_url: str = "https://api.groq.com/openai/v1"
