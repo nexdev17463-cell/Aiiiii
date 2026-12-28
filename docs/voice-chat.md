@@ -10,7 +10,7 @@ The Telegram Bot API identity remains responsible for ordinary group messages an
 
 This branch adds an optional voice-chat dependency extra using PyTgCalls with its Telethon extra; disabled-by-default settings for the user session and wake phrase; secret-safe Pydantic fields and configuration tests.
 
-This branch does not yet join calls, capture audio, detect wake words, transcribe utterances, or play generated audio. Do not set VOICE_CHAT_ENABLED=true until those runtime components and live integration tests have landed.
+This branch does not yet join calls, process MTProto invite events, capture audio, detect wake words, transcribe utterances, or play generated audio. The phrase matcher is a tested utility only; it is not wired to the bot until a working voice-call runtime is ready. Do not set VOICE_CHAT_ENABLED=true until those runtime components and live integration tests have landed.
 
 ## Verified library surface
 
@@ -29,7 +29,7 @@ The frame callback byte format and decoding behavior must be verified against th
 1. Start the existing aiogram Bot API process unchanged.
 2. When voice chat is enabled, create a Telethon TelegramClient using StringSession, TELEGRAM_API_ID, TELEGRAM_API_HASH, and TELEGRAM_STRING_SESSION; attach PyTgCalls.
 3. Accept owner-controlled /vc join, /vc leave, and /vc mute commands in a group. Never auto-join every group.
-4. Join only an active voice chat in the command's group. Display a visible listening/AI notice in the group.
+4. Join only the active voice chat belonging to the triggering group or the group that invited the voice account. Display a visible listening/AI notice in the group.
 5. Capture incoming audio frames. Decode to a documented PCM format and maintain a short rolling buffer in memory.
 6. Detect the wake phrase locally if possible. Do not upload continuous ambient audio to a cloud STT service. After wake activation, capture a bounded utterance and send only that utterance to the configured STT provider.
 7. Pass the transcript to the existing response provider, then synthesize a bounded audio response.
