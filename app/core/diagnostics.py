@@ -39,5 +39,6 @@ def settings_summary(settings: Settings) -> str:
             f"Voice transcription: {transcription_status(settings)}",
             f"Generated audio replies: {speech_status(settings)}",
             f"Max AI response tokens: {settings.llm_max_tokens}",
+            f"AI request timeout: {settings.llm_timeout_seconds:g}s",
         )
     )
