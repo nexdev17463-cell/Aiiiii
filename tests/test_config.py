@@ -1,3 +1,6 @@
+import pytest
+from pydantic import ValidationError
+
 from app.core.config import Settings
 
 
@@ -13,9 +16,16 @@ def test_safe_defaults() -> None:
     assert settings.telegram_bot_token == ""
     assert settings.healthcheck_enabled is True
     assert settings.port == 8080
+    assert settings.llm_timeout_seconds == 35.0
 
 
 def test_host_port_environment_value_is_supported(monkeypatch) -> None:
     monkeypatch.setenv("PORT", "9000")
     settings = Settings(_env_file=None)
     assert settings.port == 9000
+
+
+@pytest.mark.parametrize("timeout", [4.9, 120.1])
+def test_ai_timeout_rejects_out_of_range_values(timeout: float) -> None:
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, llm_timeout_seconds=timeout)
