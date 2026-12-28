@@ -36,12 +36,13 @@ LLM_PROVIDER=openai-compatible
 LLM_BASE_URL=https://api.example.com/v1
 LLM_MODEL=your-model-id
 LLM_API_KEY=your_private_provider_key
+LLM_TIMEOUT_SECONDS=35
 MEMORY_ENABLED=false
 HEALTHCHECK_ENABLED=true
 PORT=8080
 ```
 
-The example URL and model above are placeholders. Replace them with values from the provider you actually use. For a hosted deployment, add these as environment variables in the hosting service's secret/environment settings instead of uploading a `.env` file. The app reads the platform-provided `PORT` value for its health listener.
+The example URL and model above are placeholders. Replace them with values from the provider you actually use. Set `LLM_TIMEOUT_SECONDS` between 5 and 120 seconds (default 35) to control how long the bot waits for a chat completion before returning a timeout error. For a hosted deployment, add these as environment variables in the hosting service's secret/environment settings instead of uploading a `.env` file. The app reads the platform-provided `PORT` value for its health listener.
 
 ## 5. Run the application
 
