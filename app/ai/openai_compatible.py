@@ -9,11 +9,13 @@ class OpenAICompatibleProvider:
         base_url: str,
         model: str,
         max_tokens: int = 700,
+        timeout_seconds: float = 35.0,
     ) -> None:
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
         self._model = model
         self._max_tokens = max(100, min(max_tokens, 2000))
+        self._timeout_seconds = max(5.0, min(timeout_seconds, 120.0))
 
     async def generate(self, *, prompt: str, context: str = "") -> str:
         system_prompt = (
@@ -29,7 +31,10 @@ class OpenAICompatibleProvider:
         messages.append({"role": "user", "content": prompt[:5000]})
 
         async with httpx.AsyncClient(
-            timeout=httpx.Timeout(35.0, connect=10.0),
+            timeout=httpx.Timeout(
+                self._timeout_seconds,
+                connect=min(10.0, self._timeout_seconds),
+            ),
             follow_redirects=False,
         ) as client:
             response = await client.post(
