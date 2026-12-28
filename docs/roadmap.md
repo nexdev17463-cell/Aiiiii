@@ -11,6 +11,7 @@
 - [x] Owner-only system status and read-only settings diagnostics
 - [x] Deployment guide and HTTP health endpoint
 - [x] Configurable AI provider request timeout and validation
+- [x] Configurable per-user/per-chat conversation memory retention
 - [ ] Add message handler with broader rate limits and group privacy checks
 
 Live group voice-chat participation is not a Bot API feature and is not promised by this roadmap.
