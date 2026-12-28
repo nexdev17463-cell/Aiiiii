@@ -19,6 +19,7 @@ def build_response_provider(settings: Settings) -> ResponseProvider:
             base_url=settings.llm_base_url,
             model=settings.llm_model,
             max_tokens=settings.llm_max_tokens,
+            timeout_seconds=settings.llm_timeout_seconds,
         )
     raise ValueError(
         f"Unsupported LLM_PROVIDER: {settings.llm_provider}. "
