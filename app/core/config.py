@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     tts_model: str = "tts-1"
     tts_voice: str = "alloy"
     tts_format: str = "mp3"
+    voice_chat_enabled: bool = False
+    telegram_api_id: int | None = Field(default=None, gt=0)
+    telegram_api_hash: str = Field(default="", repr=False)
+    telegram_string_session: str = Field(default="", repr=False)
+    voice_chat_wake_word: str = "hey ai"
     database_url: str = "sqlite+aiosqlite:///./data/aiiiii.db"
     memory_enabled: bool = False
     memory_max_turns: int = Field(default=100, ge=1, le=1000)
