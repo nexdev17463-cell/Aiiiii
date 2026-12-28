@@ -8,7 +8,7 @@ A standard Telegram Bot API bot cannot join a group voice chat as a normal parti
 
 ## Architecture
 
-- `app/core`: typed settings and logging
+- `app/core`: typed settings, logging, and HTTP health endpoint
 - `app/telegram`: Bot API lifecycle, commands, private and group message routing
 - `app/ai`: provider-neutral chat, transcription, and speech adapters
 - `app/memory`: SQLite-backed, consent-based per-chat/per-user memory and feature consent
@@ -24,7 +24,7 @@ A standard Telegram Bot API bot cannot join a group voice chat as a normal parti
 4. Install with `pip install -e ".[dev]"`.
 5. Run `python -m app`.
 
-See [the complete setup guide](docs/setup.md) for BotFather steps, provider configuration, environment variables, and verification.
+See [the complete setup guide](docs/setup.md) for BotFather steps, provider configuration, environment variables, and verification. For persistent hosting and health probes, see the [deployment guide](docs/deployment.md).
 
 Never commit `.env`, bot tokens, or AI API keys. Put deployment secrets in the hosting provider's secret manager.
 
@@ -55,6 +55,10 @@ Persistent conversation memory is disabled by default. To enable it, the owner s
 - `/forget`: delete per-chat memory and turn it off
 - `/voice on|off`: private-chat voice transcription consent
 - `/tts on|off`: private-chat generated audio reply consent
+
+## Health check
+
+The HTTP endpoint `/healthz` reports HTTP 503 until Telegram authentication succeeds, then HTTP 200. It is intended for hosting-platform process checks, not proof that the AI provider is working. Configure `PORT` when supplied by the host; default is `8080`. Set `HEALTHCHECK_ENABLED=false` to disable the HTTP listener.
 
 ## Development
 
