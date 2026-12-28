@@ -1,9 +1,9 @@
 import logging
 
-from aiohttp import web
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
+from aiohttp import web
 
 from app.core.config import get_settings
 from app.core.health import create_health_app
