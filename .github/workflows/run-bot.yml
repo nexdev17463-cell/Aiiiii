@@ -1,0 +1,55 @@
+name: Run Aiiiii Telegram Bot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aiiiii-telegram-bot
+  cancel-in-progress: false
+
+jobs:
+  run-bot:
+    name: Start Telegram bot
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      APP_ENV: production
+      LOG_LEVEL: INFO
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      OWNER_TELEGRAM_ID: ${{ secrets.OWNER_TELEGRAM_ID }}
+      LLM_PROVIDER: openai-compatible
+      LLM_BASE_URL: https://api.groq.com/openai/v1
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      HEALTHCHECK_ENABLED: "false"
+      MEMORY_ENABLED: "false"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Validate required secrets and variables
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$TELEGRAM_BOT_TOKEN" ]] || { echo "::error::Add TELEGRAM_BOT_TOKEN in Settings > Secrets and variables > Actions."; exit 1; }
+          [[ -n "$OWNER_TELEGRAM_ID" ]] || { echo "::error::Add OWNER_TELEGRAM_ID in Settings > Secrets and variables > Actions."; exit 1; }
+          [[ -n "$LLM_API_KEY" ]] || { echo "::error::Add LLM_API_KEY in Settings > Secrets and variables > Actions."; exit 1; }
+          [[ -n "$LLM_MODEL" ]] || { echo "::error::Add repository variable LLM_MODEL in Settings > Secrets and variables > Actions > Variables."; exit 1; }
+          echo "Required configuration is present."
+
+      - name: Install bot
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+
+      - name: Start Aiiiii
+        run: python -m app
