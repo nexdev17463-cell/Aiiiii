@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     tts_format: str = "mp3"
     database_url: str = "sqlite+aiosqlite:///./data/aiiiii.db"
     memory_enabled: bool = False
+    memory_max_turns: int = Field(default=100, ge=1, le=1000)
 
 
 @lru_cache
