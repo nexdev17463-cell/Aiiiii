@@ -11,3 +11,10 @@ def test_safe_defaults() -> None:
     assert settings.tts_voice == "alloy"
     assert settings.stt_model == "whisper-large-v3-turbo"
     assert settings.telegram_bot_token == ""
+    assert settings.healthcheck_enabled is True
+    assert settings.port == 8080
+
+
+def test_host_port_environment_value_is_supported() -> None:
+    settings = Settings(_env_file=None, PORT="9000")
+    assert settings.port == 9000
