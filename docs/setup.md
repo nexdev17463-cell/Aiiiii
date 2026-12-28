@@ -37,11 +37,11 @@ LLM_BASE_URL=https://api.example.com/v1
 LLM_MODEL=your-model-id
 LLM_API_KEY=your_private_provider_key
 MEMORY_ENABLED=false
+HEALTHCHECK_ENABLED=true
+PORT=8080
 ```
 
-The example URL and model above are placeholders. Replace them with values from the provider you actually use.
-
-For a hosted deployment, add these as environment variables in the hosting service's secret/environment settings instead of uploading a `.env` file.
+The example URL and model above are placeholders. Replace them with values from the provider you actually use. For a hosted deployment, add these as environment variables in the hosting service's secret/environment settings instead of uploading a `.env` file. The app reads the platform-provided `PORT` value for its health listener.
 
 ## 5. Run the application
 
@@ -52,7 +52,9 @@ python -m pip install -e .
 python -m app
 ```
 
-The process must stay running for the bot to receive updates. GitHub Actions in this repository runs lint and tests; it is not a permanent bot host. GitHub repository Actions secrets are available only to workflows and do not automatically become environment variables in a separate hosting service.
+The process must stay running for the bot to receive updates. When health checks are enabled, the app also serves `GET /healthz` on `0.0.0.0:$PORT` (default `8080`). It returns 503 until Telegram authentication succeeds and 200 afterward. Set `HEALTHCHECK_ENABLED=false` to disable this listener.
+
+GitHub Actions in this repository runs lint and tests; it is not a permanent bot host. GitHub repository Actions secrets are available only to workflows and do not automatically become environment variables in a separate hosting service.
 
 ## 6. Optional memory
 
@@ -61,9 +63,10 @@ Keep `MEMORY_ENABLED=false` unless you deliberately want persistent conversation
 ## 7. Verify in Telegram
 
 1. Start the bot with `python -m app` or your hosting service's start command.
-2. Open the bot's Telegram chat and send `/start`.
-3. Send a normal text message to test the AI provider.
-4. Send `/status` as the configured owner. It reports `placeholder only` for the local stub and `configured` only when the OpenAI-compatible settings are present.
+2. Confirm `/healthz` returns HTTP 200 after startup.
+3. Open the bot's Telegram chat and send `/start`.
+4. Send a normal text message to test the AI provider.
+5. Send `/status` as the configured owner. It reports `placeholder only` for the local stub and `configured` only when the OpenAI-compatible settings are present.
 
 A configured provider does not guarantee that its API key, model, quota, or network connection works. Send a test message to verify a real response.
 
