@@ -15,6 +15,7 @@ def test_safe_defaults() -> None:
     assert settings.port == 8080
 
 
-def test_host_port_environment_value_is_supported() -> None:
-    settings = Settings(_env_file=None, PORT="9000")
+def test_host_port_environment_value_is_supported(monkeypatch) -> None:
+    monkeypatch.setenv("PORT", "9000")
+    settings = Settings(_env_file=None)
     assert settings.port == 9000
