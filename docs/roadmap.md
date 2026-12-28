@@ -9,7 +9,7 @@
 - [x] Per-chat voice consent and audio size/duration limits
 - [x] Private-chat text-to-speech replies with separate user consent
 - [x] Owner-only system status and read-only settings diagnostics
+- [x] Deployment guide and HTTP health endpoint
 - [ ] Add message handler with broader rate limits and group privacy checks
-- [ ] Add deployment guide and production health checks
 
 Live group voice-chat participation is not a Bot API feature and is not promised by this roadmap.
